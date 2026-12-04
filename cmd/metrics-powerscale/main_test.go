@@ -274,6 +274,27 @@ func TestGetObservabilityMetricsTLSFiles(t *testing.T) {
 	})
 }
 
+func TestGetObservabilityMetricsListenAddress(t *testing.T) {
+	tests := []struct {
+		name string
+		port string
+		want string
+	}{
+		{name: "default", port: "", want: entrypoint.DefaultPrometheusListenAddress},
+		{name: "port with colon", port: ":9090", want: ":9090"},
+		{name: "bare port", port: "9090", want: ":9090"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			viper.Set("X_CSI_METRICS_PORT", tt.port)
+			t.Cleanup(viper.Reset)
+
+			assert.Equal(t, tt.want, getObservabilityMetricsListenAddress())
+		})
+	}
+}
+
 func TestUpdateObservabilityMetrics(t *testing.T) {
 	t.Run("enabled with tls", func(t *testing.T) {
 		viper.Reset()
